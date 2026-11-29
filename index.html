@@ -150,6 +150,12 @@
       </div>
     </div>
 
+    <div class="row" id="phrase-row">
+      <label class="field" for="phrase">Club passphrase</label>
+      <input type="text" id="phrase" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Given out at club night">
+      <p class="hint">Ask for it at a club night. Capitals and spaces don't matter. Without it, a club Administrator checks your request first.</p>
+    </div>
+
     <button type="submit" id="go">Write the email</button>
     <p class="err" id="err" role="alert"></p>
     <p class="hint" id="send-note">Your email app opens with the message ready. Just tap Send. Crib Notes goes to the address you send it from.</p>
@@ -164,7 +170,7 @@
 
   <div class="box">
     <h2>Good to know</h2>
-    <p id="how">The request goes to the club's email address. Each day, requests are checked against the club's records: your name and home club (and ACC number, if you gave it) have to match. If they don't, a club Administrator checks with you first.</p>
+    <p id="how">The request goes to the club's email address. Each day, requests are checked against the club's records: your name and home club (and ACC number, if you gave it) have to match, along with the club passphrase. If they don't, a club Administrator checks with you first.</p>
     <p>Your address is used only for club emails. It is never shown in Crib Notes or shared.</p>
   </div>
 
@@ -198,6 +204,7 @@
   function sync() {
     var c = choice();
     document.getElementById("old-row").hidden = c !== "change";
+    document.getElementById("phrase-row").hidden = c === "leave";
     document.getElementById("send-note").textContent = c === "change"
       ? "Your email app opens with the message ready. Send it from your new address if you can, or else from the old one."
       : c === "leave" ? "Your email app opens with the message ready. Send it from the address you want taken off."
@@ -226,6 +233,8 @@
     if (c === "change" && old.toLowerCase() === nw.toLowerCase()) { return { error: "The old and new addresses are the same." }; }
     var lines = ["Name: " + (name || "(not given)"), "Home club: " + homeClub(), "ACC number: " + (acc || "(none)")];
     if (c === "change") { lines.push("Old address: " + old, "New address: " + nw); }
+    var phrase = document.getElementById("phrase").value.trim();
+    if (c !== "leave" && phrase) { lines.push("Passphrase: " + phrase); }
     lines.push("", "Sent from the Club 127 sign-up page. "
       + (c === "leave" ? "Please take this address off." : c === "change" ? "Please send club emails to the new address."
          : "Please send club emails to this address."));
