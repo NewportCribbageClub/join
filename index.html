@@ -59,6 +59,8 @@
         <span><b id="leave-label">Stop getting Crib Notes</b><small>You're taken off within a day.</small></span></label>
       <label class="choice"><input type="radio" name="do" value="change">
         <span><b>Change my email address</b><small>Tell us the old and new addresses.</small></span></label>
+      <label class="choice" id="editions-choice"><input type="radio" name="do" value="editions">
+        <span><b>Send me past Crib Notes</b><small>Tick the editions you want; they come by email within a day.</small></span></label>
       <label class="choice" id="summaries-choice" hidden><input type="radio" name="do" value="summaries">
         <span><b>Send me past Card Check Summaries</b><small>Up to 5, attached to a reply within a day. Administrators only.</small></span></label>
     </fieldset>
@@ -78,6 +80,28 @@
       </div>
       <button class="plain small" type="button" id="all-nights">Tick all</button>
       <p class="hint">Tick any number; each reply has up to 5 (the newest of those ticked), so ask again for the rest.</p>
+    </div>
+    <div class="row" id="eds-row" hidden>
+      <label class="field">Which editions?</label>
+      <div class="picks" id="eds">
+<!-- editions:start -->
+        <label class="pick"><input type="checkbox" name="night" value="2026-11-24"> Tue, Nov 24, 2026</label>
+        <label class="pick"><input type="checkbox" name="night" value="2026-11-17"> Tue, Nov 17, 2026</label>
+        <label class="pick"><input type="checkbox" name="night" value="2026-11-10"> Tue, Nov 10, 2026</label>
+        <label class="pick"><input type="checkbox" name="night" value="2026-11-03"> Tue, Nov 3, 2026</label>
+        <label class="pick"><input type="checkbox" name="night" value="2026-10-27"> Tue, Oct 27, 2026</label>
+        <label class="pick"><input type="checkbox" name="night" value="2026-10-20"> Tue, Oct 20, 2026</label>
+        <label class="pick"><input type="checkbox" name="night" value="2026-10-13"> Tue, Oct 13, 2026</label>
+        <label class="pick"><input type="checkbox" name="night" value="2026-10-06"> Tue, Oct 6, 2026</label>
+        <label class="pick"><input type="checkbox" name="night" value="2026-09-29"> Tue, Sep 29, 2026</label>
+        <label class="pick"><input type="checkbox" name="night" value="2026-09-22"> Tue, Sep 22, 2026</label>
+        <label class="pick"><input type="checkbox" name="night" value="2026-09-15"> Tue, Sep 15, 2026</label>
+        <label class="pick"><input type="checkbox" name="night" value="2026-09-08"> Tue, Sep 8, 2026</label>
+        <label class="pick"><input type="checkbox" name="night" value="2026-09-01"> Tue, Sep 1, 2026</label>
+<!-- editions:end -->
+      </div>
+      <button class="plain small" type="button" id="all-eds">Tick all</button>
+      <p class="hint">Tick any number. Each reply attaches up to 5 PDFs (the newest of those ticked) and says where the rest are in the club's Crib Notes folder.</p>
     </div>
     <div class="row" id="club-row">
       <label class="field" for="club">Your home club</label>
@@ -201,7 +225,7 @@
   var q = new URLSearchParams(location.search);
   var LIST = /^admin/i.test(q.get("for") || "") ? "Administrators" : "Crib Notes";
   var SUBJECT = "Club 127 " + LIST + ": ";
-  var ACTION = { join: "Join", leave: "Leave", change: "Change address", summaries: "Past summaries" };
+  var ACTION = { join: "Join", leave: "Leave", change: "Change address", summaries: "Past summaries", editions: "Past editions" };
 
   if (LIST === "Administrators") {
     document.title = "Administrators email · Newport Cribbage Club";
@@ -212,7 +236,9 @@
     document.getElementById("leave-label").textContent = "Leave the Administrators email";
     document.getElementById("how").textContent = "The request goes to the club's email address. Requests to join wait for another Administrator's approval; leaving is handled within a day. Past Card Check Summaries are sent only to an address on the Administrators list, attached to the reply (never as a link).";
     document.getElementById("summaries-choice").hidden = false;
-  } else if (pick0() === "summaries") { q.delete("do"); }
+    document.getElementById("editions-choice").hidden = true;   // Administrators ask on the Crib Notes page
+  }
+  if ((LIST === "Administrators" && pick0() === "editions") || (LIST !== "Administrators" && pick0() === "summaries")) { q.delete("do"); }
   function pick0() { return (q.get("do") || "").toLowerCase(); }
 
   var f = document.getElementById("f"), err = document.getElementById("err");
@@ -223,14 +249,17 @@
   function sync() {
     var c = choice();
     document.getElementById("old-row").hidden = c !== "change";
-    document.getElementById("phrase-row").hidden = c === "leave" || c === "summaries";
+    var past = c === "summaries" || c === "editions";
+    document.getElementById("phrase-row").hidden = c === "leave" || past;
     document.getElementById("dates-row").hidden = c !== "summaries";
-    document.getElementById("club-row").hidden = c === "summaries";
-    document.getElementById("acc-row").hidden = c === "summaries";
+    document.getElementById("eds-row").hidden = c !== "editions";
+    document.getElementById("club-row").hidden = past;
+    document.getElementById("acc-row").hidden = past;
     document.getElementById("send-note").textContent = c === "change"
       ? "Your email app opens with the message ready. Send it from your new address if you can, or else from the old one."
       : c === "leave" ? "Your email app opens with the message ready. Send it from the address you want taken off."
       : c === "summaries" ? "Your email app opens with the message ready. Send it from the address on the Administrators list; the summaries come back to it."
+      : c === "editions" ? "Your email app opens with the message ready. Send it from the address that gets Crib Notes; the editions come back to it."
       : "Your email app opens with the message ready. Just tap Send. Crib Notes goes to the address you send it from.";
   }
   f.addEventListener("change", sync); sync();
@@ -254,6 +283,12 @@
       if (!dates) { return { error: "Please tick at least one club night." }; }
       return { subject: SUBJECT + ACTION[c], body: ["Name: " + name, "Dates: " + dates, "",
         "Sent from the Club 127 sign-up page. Please send these Card Check Summaries to this address."].join("\n") };
+    }
+    if (c === "editions") {
+      var eds = Array.prototype.map.call(document.querySelectorAll('#eds input[name="night"]:checked'), function (b) { return b.value; }).join(", ");
+      if (!eds) { return { error: "Please tick at least one edition." }; }
+      return { subject: SUBJECT + ACTION[c], body: ["Name: " + name, "Editions: " + eds, "",
+        "Sent from the Club 127 sign-up page. Please send these Crib Notes editions to this address."].join("\n") };
     }
     if (c !== "leave" && name.split(/\s+/).length < 2 && name.indexOf(",") < 0) { return { error: "Please enter your first and last name." }; }
     var addr = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
@@ -280,17 +315,22 @@
       ? "Send this email yourself, from your new address (or else the old one):"
       : choice() === "leave" ? "Send this email yourself, from the address you want taken off:"
       : choice() === "summaries" ? "Send this email yourself, from your address on the Administrators list:"
+      : choice() === "editions" ? "Send this email yourself, from the address that gets Crib Notes:"
       : "Send this email yourself, from the address you want club emails sent to:";
     document.getElementById("fallback").hidden = false;
     location.href = "mailto:" + CLUB_ADDRESS + "?subject=" + encodeURIComponent(m.subject)
       + "&body=" + encodeURIComponent(m.body.replace(/\n/g, "\r\n"));
   });
 
-  document.getElementById("all-nights").addEventListener("click", function () {
-    var boxes = document.querySelectorAll('#nights input[name="night"]'), on = Array.prototype.some.call(boxes, function (b) { return !b.checked; });
-    Array.prototype.forEach.call(boxes, function (b) { b.checked = on; });
-    this.textContent = on ? "Untick all" : "Tick all";
-  });
+  function tickAll(btn, list) {
+    btn.addEventListener("click", function () {
+      var boxes = document.querySelectorAll(list + ' input[name="night"]'), on = Array.prototype.some.call(boxes, function (b) { return !b.checked; });
+      Array.prototype.forEach.call(boxes, function (b) { b.checked = on; });
+      btn.textContent = on ? "Untick all" : "Tick all";
+    });
+  }
+  tickAll(document.getElementById("all-nights"), "#nights");
+  tickAll(document.getElementById("all-eds"), "#eds");
 
   document.getElementById("copy").addEventListener("click", function () {
     var t = document.getElementById("manual").textContent, b = this;
