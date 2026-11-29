@@ -54,7 +54,7 @@
       <label class="choice"><input type="radio" name="do" value="leave">
         <span><b id="leave-label">Stop getting Crib Notes</b><small>You're taken off within a day.</small></span></label>
       <label class="choice"><input type="radio" name="do" value="change">
-        <span><b>Change my email address</b><small>Send it from your new address.</small></span></label>
+        <span><b>Change my email address</b><small>Tell us the old and new addresses.</small></span></label>
     </fieldset>
 
     <div class="row">
@@ -136,9 +136,16 @@
       <input type="text" id="acc" autocomplete="off" autocapitalize="characters" placeholder="For example, OR01234">
       <p class="hint">It's on your ACC membership card. You can leave it blank.</p>
     </div>
-    <div class="row" id="old-row" hidden>
-      <label class="field" for="old">Your old email address</label>
-      <input type="email" id="old" autocomplete="off" inputmode="email" placeholder="The address you're replacing">
+    <div id="old-row" hidden>
+      <div class="row">
+        <label class="field" for="old">Old email address</label>
+        <input type="email" id="old" autocomplete="off" inputmode="email" autocapitalize="off" placeholder="The one getting club emails now">
+      </div>
+      <div class="row">
+        <label class="field" for="new">New email address</label>
+        <input type="email" id="new" autocomplete="email" inputmode="email" autocapitalize="off" placeholder="Where club emails should go from now on">
+        <p class="hint">Send the email from either address. From the new one is best: that shows the new address is yours and typed right.</p>
+      </div>
     </div>
 
     <button type="submit" id="go">Write the email</button>
@@ -148,7 +155,7 @@
 
   <div class="box" id="fallback" hidden>
     <h2>No email app opened?</h2>
-    <p>Send this email yourself, from the address you want Crib Notes sent to:</p>
+    <p id="fallback-note">Send this email yourself, from the address you want Crib Notes sent to:</p>
     <pre id="manual"></pre>
     <button class="plain" type="button" id="copy">Copy the email</button>
   </div>
@@ -190,7 +197,7 @@
     var c = choice();
     document.getElementById("old-row").hidden = c !== "change";
     document.getElementById("send-note").textContent = c === "change"
-      ? "Your email app opens with the message ready. Send it from your NEW address."
+      ? "Your email app opens with the message ready. Send it from your new address if you can, or else from the old one."
       : c === "leave" ? "Your email app opens with the message ready. Send it from the address you want taken off."
       : "Your email app opens with the message ready. Just tap Send. Crib Notes goes to the address you send it from.";
   }
@@ -208,13 +215,17 @@
   function message() {
     var c = choice(), name = document.getElementById("name").value.trim(),
         acc = document.getElementById("acc").value.trim().toUpperCase().replace(/\s+/g, ""),
-        old = document.getElementById("old").value.trim();
+        old = document.getElementById("old").value.trim(), nw = document.getElementById("new").value.trim();
     if (c !== "leave" && !name) { return { error: "Please enter your name." }; }
-    if (c === "change" && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(old)) { return { error: "Please enter your old email address." }; }
+    var addr = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+    if (c === "change" && !addr.test(old)) { return { error: "Please enter your old email address." }; }
+    if (c === "change" && !addr.test(nw)) { return { error: "Please enter your new email address." }; }
+    if (c === "change" && old.toLowerCase() === nw.toLowerCase()) { return { error: "The old and new addresses are the same." }; }
     var lines = ["Name: " + (name || "(not given)"), "Home club: " + homeClub(), "ACC number: " + (acc || "(none)")];
-    if (c === "change") { lines.push("Old address: " + old); }
+    if (c === "change") { lines.push("Old address: " + old, "New address: " + nw); }
     lines.push("", "Sent from the Club 127 sign-up page. "
-      + (c === "leave" ? "Please take this address off." : "Please send club emails to this address."));
+      + (c === "leave" ? "Please take this address off." : c === "change" ? "Please send club emails to the new address."
+         : "Please send club emails to this address."));
     return { subject: SUBJECT + ACTION[c], body: lines.join("\n") };
   }
 
@@ -224,6 +235,10 @@
     err.textContent = m.error || "";
     if (m.error) { return; }
     document.getElementById("manual").textContent = "To: " + CLUB_ADDRESS + "\nSubject: " + m.subject + "\n\n" + m.body;
+    document.getElementById("fallback-note").textContent = choice() === "change"
+      ? "Send this email yourself, from your new address (or else the old one):"
+      : choice() === "leave" ? "Send this email yourself, from the address you want taken off:"
+      : "Send this email yourself, from the address you want club emails sent to:";
     document.getElementById("fallback").hidden = false;
     location.href = "mailto:" + CLUB_ADDRESS + "?subject=" + encodeURIComponent(m.subject)
       + "&body=" + encodeURIComponent(m.body.replace(/\n/g, "\r\n"));
