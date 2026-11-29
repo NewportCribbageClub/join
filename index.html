@@ -38,6 +38,10 @@
   pre { white-space:pre-wrap; font:.85rem/1.4 Menlo, Consolas, monospace; background:var(--paper); border:1px dashed var(--line); padding:.6rem; border-radius:8px; margin:.5rem 0 0; }
   footer { margin-top:1.6rem; color:var(--muted); font:400 .8rem/1.4 Arial, sans-serif; }
   [hidden] { display:none !important; }
+  .picks { display:grid; gap:.35rem; margin:.4rem 0; }
+  .pick { display:flex; align-items:center; gap:.6rem; padding:.55rem .7rem; border:1px solid #ddd; border-radius:8px; background:#fff; font-size:1rem; }
+  .pick input { width:1.2rem; height:1.2rem; margin:0; }
+  button.small { width:auto; padding:.35rem .8rem; margin-top:.2rem; font-size:.85rem; }
 </style>
 </head>
 <body>
@@ -65,9 +69,15 @@
       <p class="hint">A nickname is fine (Bob for Robert).</p>
     </div>
     <div class="row" id="dates-row" hidden>
-      <label class="field" for="dates">Which club nights?</label>
-      <input type="text" id="dates" autocomplete="off" placeholder="For example, Nov 17, Nov 24 (or latest, or all)">
-      <p class="hint">The dates of the club nights, "latest" for the newest one, or "all". The 5 most recent of those asked for are sent.</p>
+      <label class="field">Which club nights?</label>
+      <div class="picks" id="nights">
+<!-- summaries:start -->
+        <label class="pick"><input type="checkbox" name="night" value="2026-11-24"> Tue, Nov 24, 2026</label>
+        <label class="pick"><input type="checkbox" name="night" value="2026-11-17"> Tue, Nov 17, 2026</label>
+<!-- summaries:end -->
+      </div>
+      <button class="plain small" type="button" id="all-nights">Tick all</button>
+      <p class="hint">Tick any number; each reply has up to 5 (the newest of those ticked), so ask again for the rest.</p>
     </div>
     <div class="row" id="club-row">
       <label class="field" for="club">Your home club</label>
@@ -240,8 +250,8 @@
         old = document.getElementById("old").value.trim(), nw = document.getElementById("new").value.trim();
     if (c !== "leave" && !name) { return { error: "Please enter your name." }; }
     if (c === "summaries") {
-      var dates = document.getElementById("dates").value.trim();
-      if (!dates) { return { error: "Please enter which club nights (or latest, or all)." }; }
+      var dates = Array.prototype.map.call(document.querySelectorAll('#nights input[name="night"]:checked'), function (b) { return b.value; }).join(", ");
+      if (!dates) { return { error: "Please tick at least one club night." }; }
       return { subject: SUBJECT + ACTION[c], body: ["Name: " + name, "Dates: " + dates, "",
         "Sent from the Club 127 sign-up page. Please send these Card Check Summaries to this address."].join("\n") };
     }
@@ -274,6 +284,12 @@
     document.getElementById("fallback").hidden = false;
     location.href = "mailto:" + CLUB_ADDRESS + "?subject=" + encodeURIComponent(m.subject)
       + "&body=" + encodeURIComponent(m.body.replace(/\n/g, "\r\n"));
+  });
+
+  document.getElementById("all-nights").addEventListener("click", function () {
+    var boxes = document.querySelectorAll('#nights input[name="night"]'), on = Array.prototype.some.call(boxes, function (b) { return !b.checked; });
+    Array.prototype.forEach.call(boxes, function (b) { b.checked = on; });
+    this.textContent = on ? "Untick all" : "Tick all";
   });
 
   document.getElementById("copy").addEventListener("click", function () {
