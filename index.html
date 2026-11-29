@@ -55,6 +55,8 @@
         <span><b id="leave-label">Stop getting Crib Notes</b><small>You're taken off within a day.</small></span></label>
       <label class="choice"><input type="radio" name="do" value="change">
         <span><b>Change my email address</b><small>Tell us the old and new addresses.</small></span></label>
+      <label class="choice" id="summaries-choice" hidden><input type="radio" name="do" value="summaries">
+        <span><b>Send me past Card Check Summaries</b><small>Up to 5, attached to a reply within a day. Administrators only.</small></span></label>
     </fieldset>
 
     <div class="row">
@@ -62,7 +64,12 @@
       <input type="text" id="name" autocomplete="name" placeholder="First and last name">
       <p class="hint">A nickname is fine (Bob for Robert).</p>
     </div>
-    <div class="row">
+    <div class="row" id="dates-row" hidden>
+      <label class="field" for="dates">Which club nights?</label>
+      <input type="text" id="dates" autocomplete="off" placeholder="For example, Nov 17, Nov 24 (or latest, or all)">
+      <p class="hint">The dates of the club nights, "latest" for the newest one, or "all". The 5 most recent of those asked for are sent.</p>
+    </div>
+    <div class="row" id="club-row">
       <label class="field" for="club">Your home club</label>
       <select id="club">
 <!-- clubs:start -->
@@ -133,7 +140,7 @@
         <input type="text" id="clubno" inputmode="numeric" autocomplete="off" placeholder="Club number, or its town">
       </div>
     </div>
-    <div class="row">
+    <div class="row" id="acc-row">
       <label class="field" for="acc">ACC number <span style="font-weight:400">(only if you know it)</span></label>
       <input type="text" id="acc" autocomplete="off" autocapitalize="characters" placeholder="For example, OR01234">
       <p class="hint">It's on your ACC membership card. You can leave it blank.</p>
@@ -184,7 +191,7 @@
   var q = new URLSearchParams(location.search);
   var LIST = /^admin/i.test(q.get("for") || "") ? "Administrators" : "Crib Notes";
   var SUBJECT = "Club 127 " + LIST + ": ";
-  var ACTION = { join: "Join", leave: "Leave", change: "Change address" };
+  var ACTION = { join: "Join", leave: "Leave", change: "Change address", summaries: "Past summaries" };
 
   if (LIST === "Administrators") {
     document.title = "Administrators email · Newport Cribbage Club";
@@ -193,8 +200,10 @@
     document.getElementById("join-label").textContent = "Join the Administrators email";
     document.getElementById("join-note").textContent = "An Administrator approves each new one.";
     document.getElementById("leave-label").textContent = "Leave the Administrators email";
-    document.getElementById("how").textContent = "The request goes to the club's email address. Requests to join wait for another Administrator's approval; leaving is handled within a day.";
-  }
+    document.getElementById("how").textContent = "The request goes to the club's email address. Requests to join wait for another Administrator's approval; leaving is handled within a day. Past Card Check Summaries are sent only to an address on the Administrators list, attached to the reply (never as a link).";
+    document.getElementById("summaries-choice").hidden = false;
+  } else if (pick0() === "summaries") { q.delete("do"); }
+  function pick0() { return (q.get("do") || "").toLowerCase(); }
 
   var f = document.getElementById("f"), err = document.getElementById("err");
   var pick = (q.get("do") || "").toLowerCase();
@@ -204,10 +213,14 @@
   function sync() {
     var c = choice();
     document.getElementById("old-row").hidden = c !== "change";
-    document.getElementById("phrase-row").hidden = c === "leave";
+    document.getElementById("phrase-row").hidden = c === "leave" || c === "summaries";
+    document.getElementById("dates-row").hidden = c !== "summaries";
+    document.getElementById("club-row").hidden = c === "summaries";
+    document.getElementById("acc-row").hidden = c === "summaries";
     document.getElementById("send-note").textContent = c === "change"
       ? "Your email app opens with the message ready. Send it from your new address if you can, or else from the old one."
       : c === "leave" ? "Your email app opens with the message ready. Send it from the address you want taken off."
+      : c === "summaries" ? "Your email app opens with the message ready. Send it from the address on the Administrators list; the summaries come back to it."
       : "Your email app opens with the message ready. Just tap Send. Crib Notes goes to the address you send it from.";
   }
   f.addEventListener("change", sync); sync();
@@ -226,6 +239,12 @@
         acc = document.getElementById("acc").value.trim().toUpperCase().replace(/\s+/g, ""),
         old = document.getElementById("old").value.trim(), nw = document.getElementById("new").value.trim();
     if (c !== "leave" && !name) { return { error: "Please enter your name." }; }
+    if (c === "summaries") {
+      var dates = document.getElementById("dates").value.trim();
+      if (!dates) { return { error: "Please enter which club nights (or latest, or all)." }; }
+      return { subject: SUBJECT + ACTION[c], body: ["Name: " + name, "Dates: " + dates, "",
+        "Sent from the Club 127 sign-up page. Please send these Card Check Summaries to this address."].join("\n") };
+    }
     if (c !== "leave" && name.split(/\s+/).length < 2 && name.indexOf(",") < 0) { return { error: "Please enter your first and last name." }; }
     var addr = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
     if (c === "change" && !addr.test(old)) { return { error: "Please enter your old email address." }; }
@@ -250,6 +269,7 @@
     document.getElementById("fallback-note").textContent = choice() === "change"
       ? "Send this email yourself, from your new address (or else the old one):"
       : choice() === "leave" ? "Send this email yourself, from the address you want taken off:"
+      : choice() === "summaries" ? "Send this email yourself, from your address on the Administrators list:"
       : "Send this email yourself, from the address you want club emails sent to:";
     document.getElementById("fallback").hidden = false;
     location.href = "mailto:" + CLUB_ADDRESS + "?subject=" + encodeURIComponent(m.subject)
