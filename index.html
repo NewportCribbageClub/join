@@ -59,7 +59,8 @@
 
     <div class="row">
       <label class="field" for="name">Your name</label>
-      <input type="text" id="name" autocomplete="name" placeholder="As it's written on your scorecard">
+      <input type="text" id="name" autocomplete="name" placeholder="First and last name">
+      <p class="hint">A nickname is fine (Bob for Robert).</p>
     </div>
     <div class="row">
       <label class="field" for="club">Your home club</label>
@@ -127,6 +128,7 @@
         <option value="other">Another club (not listed)</option>
         <option value="none">No club, or not sure</option>
       </select>
+      <p class="hint">The club you belong to. It's checked against the club's records with your name.</p>
       <div id="other-row" hidden style="margin-top:.5rem">
         <input type="text" id="clubno" inputmode="numeric" autocomplete="off" placeholder="Club number, or its town">
       </div>
@@ -162,7 +164,7 @@
 
   <div class="box">
     <h2>Good to know</h2>
-    <p id="how">The request goes to the club's email address. Requests are checked each day against the club's records. If we can't find your name, a club Administrator checks with you first.</p>
+    <p id="how">The request goes to the club's email address. Each day, requests are checked against the club's records: your name and home club (and ACC number, if you gave it) have to match. If they don't, a club Administrator checks with you first.</p>
     <p>Your address is used only for club emails. It is never shown in Crib Notes or shared.</p>
   </div>
 
@@ -217,6 +219,7 @@
         acc = document.getElementById("acc").value.trim().toUpperCase().replace(/\s+/g, ""),
         old = document.getElementById("old").value.trim(), nw = document.getElementById("new").value.trim();
     if (c !== "leave" && !name) { return { error: "Please enter your name." }; }
+    if (c !== "leave" && name.split(/\s+/).length < 2 && name.indexOf(",") < 0) { return { error: "Please enter your first and last name." }; }
     var addr = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
     if (c === "change" && !addr.test(old)) { return { error: "Please enter your old email address." }; }
     if (c === "change" && !addr.test(nw)) { return { error: "Please enter your new email address." }; }
