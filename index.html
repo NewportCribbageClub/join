@@ -42,6 +42,12 @@
   .pick { display:flex; align-items:center; gap:.6rem; padding:.55rem .7rem; border:1px solid #ddd; border-radius:8px; background:#fff; font-size:1rem; }
   .pick input { width:1.2rem; height:1.2rem; margin:0; }
   button.small { width:auto; padding:.35rem .8rem; margin-top:.2rem; font-size:.85rem; }
+  .pick input { flex:none; }
+  #docs .pick { align-items:flex-start; }
+  #docs .pick input { margin-top:.2rem; }
+  .pick span small { display:block; color:var(--muted); font:400 .8rem/1.3 Arial, sans-serif; margin-top:.1rem; }
+  .names { display:grid; grid-template-columns:1fr 1fr; gap:.6rem; }
+  @media (max-width:330px) { .names { grid-template-columns:1fr; } }
 </style>
 </head>
 <body>
@@ -51,6 +57,20 @@
   <p class="lead" id="lead">Get Crib Notes, the club's weekly newsletter, as a PDF by email after each club night.</p>
 
   <form id="f" novalidate>
+    <div class="row">
+      <div class="names">
+        <div>
+          <label class="field" for="first">First name</label>
+          <input type="text" id="first" autocomplete="given-name" autocapitalize="words" placeholder="For example, Bob">
+        </div>
+        <div>
+          <label class="field" for="last">Last name</label>
+          <input type="text" id="last" autocomplete="family-name" autocapitalize="words" placeholder="For example, Markee">
+        </div>
+      </div>
+      <p class="hint">The name the club knows you by. A nickname is fine for your first name (Bob for Robert).</p>
+    </div>
+
     <fieldset>
       <legend>What would you like to do?</legend>
       <label class="choice"><input type="radio" name="do" value="join" checked>
@@ -63,13 +83,10 @@
         <span><b>Send me past Crib Notes</b><small>Tick the editions you want; they come by email within a day.</small></span></label>
       <label class="choice" id="summaries-choice" hidden><input type="radio" name="do" value="summaries">
         <span><b>Send me past Card Check Summaries</b><small>Attached to replies within a day, up to 5 per email. Administrators only.</small></span></label>
+      <label class="choice" id="documents-choice"><input type="radio" name="do" value="documents">
+        <span><b>Send me club documents</b><small id="documents-note">Guides to how the club's card checking and Crib Notes work. Tick the ones you want; they come attached by email within a day.</small></span></label>
     </fieldset>
 
-    <div class="row">
-      <label class="field" for="name">Your name</label>
-      <input type="text" id="name" autocomplete="name" placeholder="First and last name">
-      <p class="hint">A nickname is fine (Bob for Robert).</p>
-    </div>
     <div class="row" id="dates-row" hidden>
       <label class="field">Which club nights?</label>
       <div class="picks" id="nights">
@@ -104,6 +121,22 @@
       </div>
       <button class="plain small" type="button" id="all-eds">Tick all</button>
       <p class="hint">Tick any number. They come as PDFs, up to 5 per email, newest first, in as many emails as it takes.</p>
+    </div>
+    <div class="row" id="docs-row" hidden>
+      <label class="field">Which documents?</label>
+      <div class="picks" id="docs">
+<!-- documents:start -->
+        <label class="pick"><input type="checkbox" name="doc" value="From Scorecard Photo to Crib Notes (PDF)"> <span>From Scorecard Photo to Crib Notes<small>PDF · How a club night&#x27;s scorecards become Crib Notes, with a FAQ</small></span></label>
+        <label class="pick" data-for="administrators"><input type="checkbox" name="doc" value="Setting Up and Troubleshooting the Card Checker System (PDF)"> <span>Setting Up and Troubleshooting the Card Checker System<small>PDF · Adding card checkers and officers, starting a new club, and fixing problems</small></span></label>
+        <label class="pick" data-for="administrators"><input type="checkbox" name="doc" value="Card checker system architecture (picture)"> <span>Card checker system architecture<small>Picture · The diagram of the whole system</small></span></label>
+        <label class="pick" data-for="administrators"><input type="checkbox" name="doc" value="Card checker normal and alternate routes (picture)"> <span>Card checker normal and alternate routes<small>Picture · The diagram of each job&#x27;s usual and backup route</small></span></label>
+        <label class="pick" data-for="administrators"><input type="checkbox" name="doc" value="Runbook: a club night from a phone (text file)"> <span>Runbook: a club night from a phone<small>Text file · How a club night runs, step by step</small></span></label>
+        <label class="pick" data-for="administrators"><input type="checkbox" name="doc" value="Operations: scheduled jobs and recovery (text file)"> <span>Operations: scheduled jobs and recovery<small>Text file · Who runs what, and what happens when something is down</small></span></label>
+        <label class="pick" data-for="administrators"><input type="checkbox" name="doc" value="The Claude skill (text file)"> <span>The Claude skill<small>Text file · SKILL.md, the instructions Claude follows on a club night</small></span></label>
+<!-- documents:end -->
+      </div>
+      <button class="plain small" type="button" id="all-docs">Tick all</button>
+      <p class="hint" id="docs-hint">Tick any number. They come attached, up to 5 per email, in as many emails as it takes.</p>
     </div>
     <div class="row" id="club-row">
       <label class="field" for="club">Your home club</label>
@@ -214,6 +247,7 @@
   <div class="box">
     <h2>Good to know</h2>
     <p id="how">The request goes to the club's email address. Each day, requests are checked against the club's records: your name and home club (and ACC number, if you gave it) have to match, along with the club passphrase. If they don't, a club Administrator checks with you first.</p>
+    <p id="docs-how">Past Crib Notes and club documents are sent only to an address on one of the club's email lists.</p>
     <p>Your address is used only for club emails. It is never shown in Crib Notes or shared.</p>
   </div>
 
@@ -227,7 +261,17 @@
   var q = new URLSearchParams(location.search);
   var LIST = /^admin/i.test(q.get("for") || "") ? "Administrators" : "Crib Notes";
   var SUBJECT = "Club 127 " + LIST + ": ";
-  var ACTION = { join: "Join", leave: "Leave", change: "Change address", summaries: "Past summaries", editions: "Past editions" };
+  var ACTION = { join: "Join", leave: "Leave", change: "Change address", summaries: "Past summaries", editions: "Past editions",
+                 documents: "Documents" };
+
+  // Club documents: the members' ones show on both views, the rest (data-for="administrators") only for Administrators.
+  if (LIST !== "Administrators") {
+    Array.prototype.forEach.call(document.querySelectorAll('#docs [data-for="administrators"]'), function (el) { el.parentNode.removeChild(el); });
+  }
+  if (!document.querySelector('#docs input[name="doc"]')) {
+    document.getElementById("documents-choice").hidden = true;
+    if ((q.get("do") || "").toLowerCase() === "documents") { q.delete("do"); }
+  }
 
   if (LIST === "Administrators") {
     document.title = "Administrators email · Newport Cribbage Club";
@@ -239,6 +283,8 @@
     document.getElementById("how").textContent = "The request goes to the club's email address. Requests to join wait for another Administrator's approval; leaving is handled within a day. Past Card Check Summaries are sent only to an address on the Administrators list, attached to the reply (never as a link).";
     document.getElementById("summaries-choice").hidden = false;
     document.getElementById("editions-choice").hidden = true;   // Administrators ask on the Crib Notes page
+    document.getElementById("documents-note").textContent = "Every club document: the guides, the diagrams, the runbook and the Claude skill. Attached to replies within a day, up to 5 per email. Administrators only, except the members' guide.";
+    document.getElementById("docs-how").textContent = "Club documents go only to an address on a club email list, and all but the members' guide only to the Administrators list. They're attached to the reply, never sent as a link.";
   }
   if ((LIST === "Administrators" && pick0() === "editions") || (LIST !== "Administrators" && pick0() === "summaries")) { q.delete("do"); }
   function pick0() { return (q.get("do") || "").toLowerCase(); }
@@ -251,10 +297,11 @@
   function sync() {
     var c = choice();
     document.getElementById("old-row").hidden = c !== "change";
-    var past = c === "summaries" || c === "editions";
+    var past = c === "summaries" || c === "editions" || c === "documents";
     document.getElementById("phrase-row").hidden = c === "leave" || past;
     document.getElementById("dates-row").hidden = c !== "summaries";
     document.getElementById("eds-row").hidden = c !== "editions";
+    document.getElementById("docs-row").hidden = c !== "documents";
     document.getElementById("club-row").hidden = past;
     document.getElementById("acc-row").hidden = past;
     document.getElementById("send-note").textContent = c === "change"
@@ -262,6 +309,9 @@
       : c === "leave" ? "Your email app opens with the message ready. Send it from the address you want taken off."
       : c === "summaries" ? "Your email app opens with the message ready. Send it from the address on the Administrators list; the summaries come back to it."
       : c === "editions" ? "Your email app opens with the message ready. Send it from the address that gets Crib Notes; the editions come back to it."
+      : c === "documents" ? (LIST === "Administrators"
+          ? "Your email app opens with the message ready. Send it from the address on the Administrators list; the documents come back to it."
+          : "Your email app opens with the message ready. Send it from the address that gets Crib Notes; the documents come back to it.")
       : "Your email app opens with the message ready. Just tap Send. Crib Notes goes to the address you send it from.";
   }
   f.addEventListener("change", sync); sync();
@@ -276,10 +326,19 @@
   }
 
   function message() {
-    var c = choice(), name = document.getElementById("name").value.trim(),
+    var c = choice(), first = document.getElementById("first").value.trim().replace(/\s+/g, " "),
+        last = document.getElementById("last").value.trim().replace(/\s+/g, " "),
+        name = (first + " " + last).trim(),
         acc = document.getElementById("acc").value.trim().toUpperCase().replace(/\s+/g, ""),
         old = document.getElementById("old").value.trim(), nw = document.getElementById("new").value.trim();
-    if (c !== "leave" && !name) { return { error: "Please enter your name." }; }
+    if (c !== "leave" && !first) { return { error: "Please enter your first name." }; }
+    if (c !== "leave" && !last) { return { error: "Please enter your last name." }; }
+    if (c === "documents") {
+      var docs = Array.prototype.map.call(document.querySelectorAll('#docs input[name="doc"]:checked'), function (b) { return b.value; }).join("; ");
+      if (!docs) { return { error: "Please tick at least one document." }; }
+      return { subject: SUBJECT + ACTION[c], body: ["Name: " + name, "Documents: " + docs, "",
+        "Sent from the Club 127 sign-up page. Please send these documents to this address."].join("\n") };
+    }
     if (c === "summaries") {
       var dates = Array.prototype.map.call(document.querySelectorAll('#nights input[name="night"]:checked'), function (b) { return b.value; }).join(", ");
       if (!dates) { return { error: "Please tick at least one club night." }; }
@@ -292,7 +351,6 @@
       return { subject: SUBJECT + ACTION[c], body: ["Name: " + name, "Editions: " + eds, "",
         "Sent from the Club 127 sign-up page. Please send these Crib Notes editions to this address."].join("\n") };
     }
-    if (c !== "leave" && name.split(/\s+/).length < 2 && name.indexOf(",") < 0) { return { error: "Please enter your first and last name." }; }
     var addr = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
     if (c === "change" && !addr.test(old)) { return { error: "Please enter your old email address." }; }
     if (c === "change" && !addr.test(nw)) { return { error: "Please enter your new email address." }; }
@@ -318,6 +376,8 @@
       : choice() === "leave" ? "Send this email yourself, from the address you want taken off:"
       : choice() === "summaries" ? "Send this email yourself, from your address on the Administrators list:"
       : choice() === "editions" ? "Send this email yourself, from the address that gets Crib Notes:"
+      : choice() === "documents" ? (LIST === "Administrators" ? "Send this email yourself, from your address on the Administrators list:"
+                                                               : "Send this email yourself, from the address that gets Crib Notes:")
       : "Send this email yourself, from the address you want club emails sent to:";
     document.getElementById("fallback").hidden = false;
     location.href = "mailto:" + CLUB_ADDRESS + "?subject=" + encodeURIComponent(m.subject)
@@ -326,13 +386,15 @@
 
   function tickAll(btn, list) {
     btn.addEventListener("click", function () {
-      var boxes = document.querySelectorAll(list + ' input[name="night"]'), on = Array.prototype.some.call(boxes, function (b) { return !b.checked; });
+      var boxes = document.querySelectorAll(list + ' input[type="checkbox"]'), on = Array.prototype.some.call(boxes, function (b) { return !b.checked; });
       Array.prototype.forEach.call(boxes, function (b) { b.checked = on; });
       btn.textContent = on ? "Untick all" : "Tick all";
     });
   }
   tickAll(document.getElementById("all-nights"), "#nights");
   tickAll(document.getElementById("all-eds"), "#eds");
+  tickAll(document.getElementById("all-docs"), "#docs");
+  if (document.querySelectorAll('#docs input[name="doc"]').length < 2) { document.getElementById("all-docs").hidden = true; }
 
   document.getElementById("copy").addEventListener("click", function () {
     var t = document.getElementById("manual").textContent, b = this;
