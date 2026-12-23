@@ -6,7 +6,8 @@ It writes the request as an email, from the person's own email app, to the club'
 handle it from there (NewportCribbageClub/club-127-records, `code/signups.py`). Nothing is stored here, and no
 form service is involved.
 
-- `?for=administrators` opens the Administrators version.
+- `?for=administrators` opens the Administrators version. The members' version never mentions it or links to it (Bob, Dec 22, 2026);
+  Administrators get its address in their own emails.
 - `?do=NAME` opens with that choice picked: join, editions, documents, weekly, birthday, change or unregister (on the
   Administrators version: join, summaries, documents, change or leave).
 - **Registering** (Dec 22, 2026) is separate from the weekly emails: "Register for Crib Notes" asks whether to get them, and

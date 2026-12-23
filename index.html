@@ -102,7 +102,7 @@
         <span><b>Add, change or remove my birthday</b><small>Month and day only, for Crib Notes.</small></span></label>
       <label class="choice"><input type="radio" name="do" value="change">
         <span><b>Change my email address</b><small>Tell us the old and new addresses.</small></span></label>
-      <label class="choice" data-for="administrators"><input type="radio" name="do" value="leave">
+      <label class="choice" data-for="administrators" hidden><input type="radio" name="do" value="leave">
         <span><b>Leave the Administrators email</b><small>You're taken off within a day.</small></span></label>
       <label class="choice" data-for="members"><input type="radio" name="do" value="unregister">
         <span><b>Unregister</b><small>No more emails or requests. You'll see what it means first.</small></span></label>
@@ -139,7 +139,6 @@
           <li>Your membership in the Newport Cribbage Club and in the ACC.</li>
           <li>Club nights. You're as welcome as ever.</li>
           <li>Your games, standings and records. They stay in the club's records, and your name can still appear in Crib Notes with the results. If you'd rather not be named there, that's a separate choice: tell the card checker.</li>
-          <li>The Administrators email, if you're on it. <a href="?for=administrators&amp;do=leave">It has its own page.</a></li>
         </ul>
         <h3>What the club keeps</h3>
         <p>A private record of your requests, with your email address, which only the club's Administrators can see. It's deleted after a year.</p>
@@ -352,9 +351,9 @@
   if (ADMINS) { ACTION.leave = "Leave"; ACTION.summaries = "Past summaries"; }
   else { ACTION.editions = "Past editions"; ACTION.weekly = "Stop weekly emails"; ACTION.birthday = "Birthday"; ACTION.unregister = "Unregister"; }
 
-  // Each view shows only its own choices (data-for="members" or "administrators").
+  // Each view shows only its own choices (data-for="members" or "administrators"). The members' view never mentions the other one.
   Array.prototype.forEach.call(document.querySelectorAll('.choice[data-for], .group[data-for]'), function (el) {
-    if ((el.getAttribute("data-for") === "administrators") !== ADMINS) { el.parentNode.removeChild(el); }
+    if ((el.getAttribute("data-for") === "administrators") !== ADMINS) { el.parentNode.removeChild(el); } else { el.hidden = false; }
   });
 
   // Club documents: the members' ones show on both views, the rest (data-for="administrators") only for Administrators.
