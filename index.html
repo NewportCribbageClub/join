@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Crib Notes by email · Newport Cribbage Club</title>
-<meta name="description" content="Join or leave the Newport Cribbage Club (Club 127) email lists.">
+<title>Crib Notes sign-up · Newport Cribbage Club</title>
+<meta name="description" content="Register for Crib Notes, the Newport Cribbage Club (Club 127) newsletter, ask for past editions, or change what you get.">
 <meta name="robots" content="noindex">
 <style>
   :root { --ink:#1d1d1b; --muted:#5f5b55; --accent:#7B3F12; --paper:#fbf8f3; --line:#d9d1c5; }
@@ -47,14 +47,27 @@
   #docs .pick input { margin-top:.2rem; }
   .pick span small { display:block; color:var(--muted); font:400 .8rem/1.3 Arial, sans-serif; margin-top:.1rem; }
   .names { display:grid; grid-template-columns:1fr 1fr; gap:.6rem; }
+  .group { font:700 .8rem/1.2 Arial, sans-serif; letter-spacing:.04em; color:var(--accent); margin:1rem 0 .45rem; }
+  .group:first-of-type { margin-top:.2rem; }
+  .bday { display:grid; grid-template-columns:3fr 2fr; gap:.6rem; }
+  .why { background:#fff; border-left:4px solid var(--accent); border-radius:0 8px 8px 0; padding:.65rem .85rem; margin:.6rem 0 0;
+         font:400 .9rem/1.45 Arial, sans-serif; }
+  .why b { font-weight:700; }
+  .note { background:#fff; border:1.5px solid var(--accent); border-radius:10px; padding:.9rem 1rem; margin:0 0 .7rem; font:400 .95rem/1.45 Arial, sans-serif; }
+  .note h2 { font:700 1.1rem/1.25 Arial, sans-serif; margin:0 0 .4rem; }
+  .note h3 { font:700 .95rem/1.3 Arial, sans-serif; margin:.85rem 0 .2rem; color:var(--accent); }
+  .note p { margin:.3rem 0; }
+  .note ul { margin:.2rem 0; padding-left:1.15rem; }
+  .note li { margin:.25rem 0; }
+  .note .instead { margin-top:.9rem; padding-top:.7rem; border-top:1px solid var(--line); }
   @media (max-width:330px) { .names { grid-template-columns:1fr; } }
 </style>
 </head>
 <body>
 <main>
   <p class="kicker">Newport Cribbage Club · Club 127</p>
-  <h1 id="title">Crib Notes by email</h1>
-  <p class="lead" id="lead">Get Crib Notes, the club's weekly newsletter, as a PDF by email after each club night.</p>
+  <h1 id="title">Crib Notes sign-up</h1>
+  <p class="lead" id="lead">Register for Crib Notes, the club's weekly newsletter. Get it by email after each club night, or just ask for the editions you missed.</p>
 
   <form id="f" novalidate>
     <div class="row">
@@ -73,19 +86,73 @@
 
     <fieldset>
       <legend>What would you like to do?</legend>
+      <p class="group" data-for="members">New here?</p>
       <label class="choice"><input type="radio" name="do" value="join" checked>
-        <span><b id="join-label">Get Crib Notes by email</b><small id="join-note">Club members are added within a day.</small></span></label>
-      <label class="choice"><input type="radio" name="do" value="leave">
-        <span><b id="leave-label">Stop getting Crib Notes</b><small>You're taken off within a day.</small></span></label>
-      <label class="choice"><input type="radio" name="do" value="change">
-        <span><b>Change my email address</b><small>Tell us the old and new addresses.</small></span></label>
+        <span><b id="join-label">Register for Crib Notes</b><small id="join-note">With or without the weekly emails. Club members are added within a day.</small></span></label>
+      <p class="group" data-for="members">Already registered?</p>
       <label class="choice" id="editions-choice"><input type="radio" name="do" value="editions">
         <span><b>Send me past Crib Notes</b><small>Tick the editions you want; they come by email within a day.</small></span></label>
       <label class="choice" id="summaries-choice" hidden><input type="radio" name="do" value="summaries">
         <span><b>Send me past Card Check Summaries</b><small>Attached to replies within a day, up to 5 per email. Administrators only.</small></span></label>
       <label class="choice" id="documents-choice"><input type="radio" name="do" value="documents">
         <span><b>Send me club documents</b><small id="documents-note">Guides to how the club's card checking and Crib Notes work. Tick the ones you want; they come attached by email within a day.</small></span></label>
+      <label class="choice" data-for="members"><input type="radio" name="do" value="weekly">
+        <span><b>Stop or restart the weekly emails</b><small>You stay registered, so you can still ask for past editions.</small></span></label>
+      <label class="choice" data-for="members"><input type="radio" name="do" value="birthday">
+        <span><b>Add, change or remove my birthday</b><small>Month and day only, for Crib Notes.</small></span></label>
+      <label class="choice"><input type="radio" name="do" value="change">
+        <span><b>Change my email address</b><small>Tell us the old and new addresses.</small></span></label>
+      <label class="choice" data-for="administrators"><input type="radio" name="do" value="leave">
+        <span><b>Leave the Administrators email</b><small>You're taken off within a day.</small></span></label>
+      <label class="choice" data-for="members"><input type="radio" name="do" value="unregister">
+        <span><b>Unregister</b><small>No more emails or requests. You'll see what it means first.</small></span></label>
     </fieldset>
+
+    <fieldset id="join-weekly-row" hidden>
+      <legend>Email me Crib Notes every week?</legend>
+      <label class="choice"><input type="radio" name="weekly" value="yes" checked>
+        <span><b>Yes, after every club night</b><small>It comes as a PDF.</small></span></label>
+      <label class="choice"><input type="radio" name="weekly" value="no">
+        <span><b>No weekly emails, just register me</b><small>Good if you read it at club night. When you miss one, come back here and ask for it.</small></span></label>
+    </fieldset>
+
+    <fieldset id="weekly-row" hidden>
+      <legend>The weekly Crib Notes emails</legend>
+      <label class="choice"><input type="radio" name="turn" value="stop" checked>
+        <span><b>Stop them</b><small>You stay registered. When you miss an edition, come back here and ask for it.</small></span></label>
+      <label class="choice"><input type="radio" name="turn" value="start">
+        <span><b>Start them again</b><small>Crib Notes comes as a PDF after every club night.</small></span></label>
+    </fieldset>
+
+    <div class="row" id="unregister-row" hidden>
+      <div class="note">
+        <h2>What unregistering means</h2>
+        <p>It's only about Crib Notes emails and requests. <b>It doesn't end your club membership.</b></p>
+        <h3>What stops</h3>
+        <ul>
+          <li>The weekly Crib Notes emails, if you get them.</li>
+          <li>Asking for past Crib Notes and club documents. They go only to registered addresses.</li>
+          <li>Your birthday, if you gave one, comes off the club's list, so new editions won't show it.</li>
+        </ul>
+        <h3>What stays the same</h3>
+        <ul>
+          <li>Your membership in the Newport Cribbage Club and in the ACC.</li>
+          <li>Club nights. You're as welcome as ever.</li>
+          <li>Your games, standings and records. They stay in the club's records, and your name can still appear in Crib Notes with the results. If you'd rather not be named there, that's a separate choice: tell the card checker.</li>
+          <li>The Administrators email, if you're on it. <a href="?for=administrators&amp;do=leave">It has its own page.</a></li>
+        </ul>
+        <h3>What the club keeps</h3>
+        <p>A private record of your requests, with your email address, which only the club's Administrators can see. It's deleted after a year.</p>
+        <h3>If you change your mind</h3>
+        <p>You can register again at any time, with your name, home club and the club passphrase.</p>
+        <div class="instead">
+          <p><b>Just want fewer emails?</b> Stop the weekly ones and stay registered. You won't hear from the club's email unless you ask for something.</p>
+          <button class="plain" type="button" id="instead">Stop the weekly emails instead</button>
+        </div>
+      </div>
+      <label class="choice"><input type="checkbox" id="sure">
+        <span><b>I've read this and want to unregister</b><small>It covers the address you send the email from.</small></span></label>
+    </div>
 
     <div class="row" id="dates-row" hidden>
       <label class="field">Which club nights?</label>
@@ -233,6 +300,18 @@
       </div>
     </div>
 
+    <div class="row" id="birthday-row" hidden>
+      <label class="field" for="bmonth">Your birthday <span id="bday-optional" style="font-weight:400">(optional)</span></label>
+      <div class="bday">
+        <select id="bmonth" aria-label="Birthday month"><option value="">Month</option></select>
+        <select id="bday" aria-label="Birthday day"><option value="">Day</option></select>
+      </div>
+      <label class="pick" id="nobday-row" style="margin-top:.6rem" hidden><input type="checkbox" id="nobday"> Take my birthday off the list</label>
+      <p class="why"><b>How it's used:</b> Crib Notes can list your birthday around the day, with your name, the month and the day. Everyone who reads Crib Notes can see it.
+        We don't ask for the year, so your age never shows. It isn't used for anything else, only the club's Administrators can see the list, and you can change it
+        or take it off here at any time. <span id="bday-blank">If you'd rather not, leave it blank. Nothing else depends on it.</span></p>
+    </div>
+
     <div class="row" id="phrase-row">
       <label class="field" for="phrase">Club passphrase</label>
       <input type="text" id="phrase" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Given out at club night">
@@ -241,20 +320,20 @@
 
     <button type="submit" id="go">Write the email</button>
     <p class="err" id="err" role="alert"></p>
-    <p class="hint" id="send-note">Your email app opens with the message ready. Just tap Send. Crib Notes goes to the address you send it from.</p>
+    <p class="hint" id="send-note">Your email app opens with the message ready. Send it from the address you want to register.</p>
   </form>
 
   <div class="box" id="fallback" hidden>
     <h2>No email app opened?</h2>
-    <p id="fallback-note">Send this email yourself, from the address you want Crib Notes sent to:</p>
+    <p id="fallback-note">Send this email yourself, from the address you want to register:</p>
     <pre id="manual"></pre>
     <button class="plain" type="button" id="copy">Copy the email</button>
   </div>
 
   <div class="box">
     <h2>Good to know</h2>
-    <p id="how">The request goes to the club's email address. Each day, requests are checked against the club's records: your name and home club (and ACC number, if you gave it) have to match, along with the club passphrase. If they don't, a club Administrator checks with you first.</p>
-    <p id="docs-how">Past Crib Notes and club documents are sent only to an address on one of the club's email lists.</p>
+    <p id="how">The request goes to the club's email address, which is checked several times a day. A new registration is checked against the club's records: your name and home club (and ACC number, if you gave it) have to match, along with the club passphrase. If they don't, a club Administrator checks with you first. You get an email back saying what was done.</p>
+    <p id="docs-how">Past Crib Notes and club documents are sent only to a registered address, with or without the weekly emails.</p>
     <p>Your address is used only for club emails. It is never shown in Crib Notes or shared.</p>
   </div>
 
@@ -268,8 +347,15 @@
   var q = new URLSearchParams(location.search);
   var LIST = /^admin/i.test(q.get("for") || "") ? "Administrators" : "Crib Notes";
   var SUBJECT = "Club 127 " + LIST + ": ";
-  var ACTION = { join: "Join", leave: "Leave", change: "Change address", summaries: "Past summaries", editions: "Past editions",
-                 documents: "Documents" };
+  var ADMINS = LIST === "Administrators";
+  var ACTION = { join: ADMINS ? "Join" : "Register", change: "Change address", documents: "Documents" };
+  if (ADMINS) { ACTION.leave = "Leave"; ACTION.summaries = "Past summaries"; }
+  else { ACTION.editions = "Past editions"; ACTION.weekly = "Stop weekly emails"; ACTION.birthday = "Birthday"; ACTION.unregister = "Unregister"; }
+
+  // Each view shows only its own choices (data-for="members" or "administrators").
+  Array.prototype.forEach.call(document.querySelectorAll('.choice[data-for], .group[data-for]'), function (el) {
+    if ((el.getAttribute("data-for") === "administrators") !== ADMINS) { el.parentNode.removeChild(el); }
+  });
 
   // Club documents: the members' ones show on both views, the rest (data-for="administrators") only for Administrators.
   if (LIST !== "Administrators") {
@@ -286,42 +372,73 @@
     document.getElementById("lead").textContent = "For the club director, club statistician, card checker and others the Administrators approve: the weekly Card Check Summary, the pictures of cards with discrepancies, and Crib Notes.";
     document.getElementById("join-label").textContent = "Join the Administrators email";
     document.getElementById("join-note").textContent = "An Administrator approves each new one.";
-    document.getElementById("leave-label").textContent = "Leave the Administrators email";
     document.getElementById("how").textContent = "The request goes to the club's email address. Requests to join wait for another Administrator's approval; leaving is handled within a day. Past Card Check Summaries are sent only to an address on the Administrators list, attached to the reply (never as a link).";
     document.getElementById("summaries-choice").hidden = false;
     document.getElementById("editions-choice").hidden = true;   // Administrators ask on the Crib Notes page
     document.getElementById("documents-note").textContent = "Every club document: the guides, the diagrams, the runbook and the Claude skill. Attached to replies within a day, up to 5 per email. Administrators only, except the members' guide.";
     document.getElementById("docs-how").textContent = "Club documents go only to an address on a club email list, and all but the members' guide only to the Administrators list. They're attached to the reply, never sent as a link.";
   }
-  if ((LIST === "Administrators" && pick0() === "editions") || (LIST !== "Administrators" && pick0() === "summaries")) { q.delete("do"); }
-  function pick0() { return (q.get("do") || "").toLowerCase(); }
 
   var f = document.getElementById("f"), err = document.getElementById("err");
-  var pick = (q.get("do") || "").toLowerCase();
+  var pick = (q.get("do") || "").toLowerCase(), turn = pick === "start" ? "start" : "stop";
+  if (!ADMINS && /^(leave|stop|start)$/.test(pick)) { pick = "weekly"; }   // "leave" is in the links of older emails
+  if (pick === "register") { pick = "join"; }
+  if (pick === "weekly") { f.querySelector('input[name="turn"][value="' + turn + '"]').checked = true; }
   if (ACTION[pick]) { f.querySelector('input[value="' + pick + '"]').checked = true; }
 
+  // The birthday lists: twelve months, and as many days as the month can have (29 in February). No year, ever.
+  var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+      DAYS = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  var bm = document.getElementById("bmonth"), bd = document.getElementById("bday"), nob = document.getElementById("nobday");
+  function option(sel, text) { var o = document.createElement("option"); o.value = o.textContent = text; sel.appendChild(o); }
+  MONTHS.forEach(function (m) { option(bm, m); });
+  function fillDays() {
+    var had = bd.value, n = bm.value ? DAYS[MONTHS.indexOf(bm.value)] : 31;
+    while (bd.options.length > 1) { bd.remove(1); }
+    for (var i = 1; i <= n; i++) { option(bd, String(i)); }
+    bd.value = had && Number(had) <= n ? had : "";
+  }
+  bm.addEventListener("change", fillDays); fillDays();
+
   function choice() { return f.querySelector('input[name="do"]:checked').value; }
+  function picked(name) { return f.querySelector('input[name="' + name + '"]:checked').value; }
+  // Which address to send the email from: the end of the line under the button, and of the copy-it-yourself box.
+  function from(c) {
+    return c === "join" ? (ADMINS ? "from the address you want club emails sent to" : "from the address you want to register")
+      : c === "change" ? "from your new address if you can, or else from the old one"
+      : c === "leave" ? "from the address you want taken off"
+      : c === "unregister" ? "from the address you want unregistered"
+      : ADMINS ? "from your address on the Administrators list" : "from the address you registered";
+  }
+  function comes(c) {
+    return c === "summaries" ? " The summaries come back to it." : c === "editions" ? " The editions come back to it."
+      : c === "documents" ? " The documents come back to it." : c === "join" && !ADMINS ? " That's where anything you ask for will go." : "";
+  }
   function sync() {
     var c = choice();
     document.getElementById("old-row").hidden = c !== "change";
-    var past = c === "summaries" || c === "editions" || c === "documents";
-    document.getElementById("phrase-row").hidden = c === "leave" || past;
-    document.getElementById("dates-row").hidden = c !== "summaries";
-    document.getElementById("eds-row").hidden = c !== "editions";
-    document.getElementById("docs-row").hidden = c !== "documents";
-    document.getElementById("club-row").hidden = past;
-    document.getElementById("acc-row").hidden = past;
-    document.getElementById("send-note").textContent = c === "change"
-      ? "Your email app opens with the message ready. Send it from your new address if you can, or else from the old one."
-      : c === "leave" ? "Your email app opens with the message ready. Send it from the address you want taken off."
-      : c === "summaries" ? "Your email app opens with the message ready. Send it from the address on the Administrators list; the summaries come back to it."
-      : c === "editions" ? "Your email app opens with the message ready. Send it from the address that gets Crib Notes; the editions come back to it."
-      : c === "documents" ? (LIST === "Administrators"
-          ? "Your email app opens with the message ready. Send it from the address on the Administrators list; the documents come back to it."
-          : "Your email app opens with the message ready. Send it from the address that gets Crib Notes; the documents come back to it.")
-      : "Your email app opens with the message ready. Just tap Send. Crib Notes goes to the address you send it from.";
+    var check = c === "join" || c === "change";   // these are checked against the club's records; the rest go by the address
+    function show(id, on) { document.getElementById(id).hidden = !on; }
+    show("phrase-row", check);
+    show("dates-row", c === "summaries");
+    show("eds-row", c === "editions");
+    show("docs-row", c === "documents");
+    show("club-row", check || c === "leave");
+    show("acc-row", check || c === "leave");
+    show("join-weekly-row", c === "join" && !ADMINS);
+    show("weekly-row", c === "weekly");
+    show("birthday-row", c === "birthday" || (c === "join" && !ADMINS));
+    show("nobday-row", c === "birthday");
+    show("bday-optional", c !== "birthday");
+    show("bday-blank", c !== "birthday");
+    show("unregister-row", c === "unregister");
+    bm.disabled = bd.disabled = c === "birthday" && nob.checked;
+    document.getElementById("send-note").textContent = "Your email app opens with the message ready. Send it " + from(c) + "." + comes(c);
   }
   f.addEventListener("change", sync); sync();
+  if (/^(weekly|birthday|unregister)$/.test(pick)) {   // from a link in an email: these need no name, so start at the choice
+    f.querySelector('input[name="do"]:checked').parentNode.scrollIntoView();
+  }
   var clubSel = document.getElementById("club");
   function syncClub() { document.getElementById("other-row").hidden = clubSel.value !== "other"; }
   clubSel.addEventListener("change", syncClub); syncClub();
@@ -338,8 +455,31 @@
         name = (first + " " + last).trim(),
         acc = document.getElementById("acc").value.trim().toUpperCase().replace(/\s+/g, ""),
         old = document.getElementById("old").value.trim(), nw = document.getElementById("new").value.trim();
-    if (c !== "leave" && !first) { return { error: "Please enter your first name." }; }
-    if (c !== "leave" && !last) { return { error: "Please enter your last name." }; }
+    var noName = c === "leave" || c === "weekly" || c === "birthday" || c === "unregister";   // these go by the address alone
+    if (!noName && !first) { return { error: "Please enter your first name." }; }
+    if (!noName && !last) { return { error: "Please enter your last name." }; }
+    var tail = "Sent from the Club 127 sign-up page. ";
+    if (c === "weekly") {
+      var start = picked("turn") === "start";
+      return { subject: SUBJECT + (start ? "Start" : "Stop") + " weekly emails", body: ["Name: " + (name || "(not given)"), "",
+        tail + (start ? "Please start the weekly Crib Notes emails to this address again." : "Please stop the weekly Crib Notes emails to this address, and keep it registered.")].join("\n") };
+    }
+    var born = "";
+    if (c === "birthday" && nob.checked) { born = "remove"; }
+    else if (c === "birthday" || (c === "join" && !ADMINS)) {
+      if (bm.value && bd.value) { born = bm.value + " " + bd.value; }
+      else if (bm.value || bd.value) { return { error: "Please choose both the month and the day of your birthday" + (c === "join" ? ", or neither." : ".") }; }
+      else if (c === "birthday") { return { error: "Please choose the month and day, or tick \"Take my birthday off the list\"." }; }
+    }
+    if (c === "birthday") {
+      return { subject: SUBJECT + ACTION[c], body: ["Name: " + (name || "(not given)"), "Birthday: " + born, "",
+        tail + (born === "remove" ? "Please take my birthday off the list." : "Crib Notes may list my name with this month and day.")].join("\n") };
+    }
+    if (c === "unregister") {
+      if (!document.getElementById("sure").checked) { return { error: "Please read the note, then tick the box above to say you want to unregister." }; }
+      return { subject: SUBJECT + ACTION[c], body: ["Name: " + (name || "(not given)"), "",
+        tail + "Please unregister this address. I've read what that means."].join("\n") };
+    }
     if (c === "documents") {
       var docs = Array.prototype.map.call(document.querySelectorAll('#docs input[name="doc"]:checked'), function (b) { return b.value; }).join("; ");
       if (!docs) { return { error: "Please tick at least one document." }; }
@@ -364,11 +504,16 @@
     if (c === "change" && old.toLowerCase() === nw.toLowerCase()) { return { error: "The old and new addresses are the same." }; }
     var lines = ["Name: " + (name || "(not given)"), "Home club: " + homeClub(), "ACC number: " + (acc || "(none)")];
     if (c === "change") { lines.push("Old address: " + old, "New address: " + nw); }
+    var weekly = c === "join" && !ADMINS ? picked("weekly") : "";
+    if (weekly) { lines.push("Weekly emails: " + weekly); }
+    if (born) { lines.push("Birthday: " + born); }
     var phrase = document.getElementById("phrase").value.trim();
     if (c !== "leave" && phrase) { lines.push("Passphrase: " + phrase); }
-    lines.push("", "Sent from the Club 127 sign-up page. "
+    lines.push("", tail
       + (c === "leave" ? "Please take this address off." : c === "change" ? "Please send club emails to the new address."
-         : "Please send club emails to this address."));
+         : ADMINS ? "Please send club emails to this address."
+         : "Please register this address for Crib Notes" + (weekly === "no" ? ", without the weekly emails." : ".")
+           + (born ? " Crib Notes may list my name with the birthday above." : "")));
     return { subject: SUBJECT + ACTION[c], body: lines.join("\n") };
   }
 
@@ -378,14 +523,7 @@
     err.textContent = m.error || "";
     if (m.error) { return; }
     document.getElementById("manual").textContent = "To: " + CLUB_ADDRESS + "\nSubject: " + m.subject + "\n\n" + m.body;
-    document.getElementById("fallback-note").textContent = choice() === "change"
-      ? "Send this email yourself, from your new address (or else the old one):"
-      : choice() === "leave" ? "Send this email yourself, from the address you want taken off:"
-      : choice() === "summaries" ? "Send this email yourself, from your address on the Administrators list:"
-      : choice() === "editions" ? "Send this email yourself, from the address that gets Crib Notes:"
-      : choice() === "documents" ? (LIST === "Administrators" ? "Send this email yourself, from your address on the Administrators list:"
-                                                               : "Send this email yourself, from the address that gets Crib Notes:")
-      : "Send this email yourself, from the address you want club emails sent to:";
+    document.getElementById("fallback-note").textContent = "Send this email yourself, " + from(choice()) + ":";
     document.getElementById("fallback").hidden = false;
     location.href = "mailto:" + CLUB_ADDRESS + "?subject=" + encodeURIComponent(m.subject)
       + "&body=" + encodeURIComponent(m.body.replace(/\n/g, "\r\n"));
@@ -398,6 +536,12 @@
       btn.textContent = on ? "Untick all" : "Tick all";
     });
   }
+  document.getElementById("instead").addEventListener("click", function () {
+    f.querySelector('input[name="do"][value="weekly"]').checked = true;
+    f.querySelector('input[name="turn"][value="stop"]').checked = true;
+    err.textContent = ""; sync();
+    document.getElementById("weekly-row").scrollIntoView({ block: "center" });
+  });
   tickAll(document.getElementById("all-nights"), "#nights");
   tickAll(document.getElementById("all-eds"), "#eds");
   tickAll(document.getElementById("all-docs"), "#docs");

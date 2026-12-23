@@ -1,15 +1,27 @@
 # Newport Cribbage Club (Club 127) email sign-up page
 
-The page at https://newportcribbageclub.github.io/join/ lets people join or leave the club's email lists.
+The page at https://newportcribbageclub.github.io/join/ lets people register for Crib Notes, ask for past editions and club
+documents, and change what they get; `?for=administrators` is the Administrators email's version.
 It writes the request as an email, from the person's own email app, to the club's address; the club's records
 handle it from there (NewportCribbageClub/club-127-records, `code/signups.py`). Nothing is stored here, and no
 form service is involved.
 
 - `?for=administrators` opens the Administrators version.
-- `?do=leave` or `?do=change` opens with that choice picked.
+- `?do=NAME` opens with that choice picked: join, editions, documents, weekly, birthday, change or unregister (on the
+  Administrators version: join, summaries, documents, change or leave).
+- **Registering** (Dec 22, 2026) is separate from the weekly emails: "Register for Crib Notes" asks whether to get them, and
+  writes "Club 127 Crib Notes: Register" with a "Weekly emails: yes" or "no" line. "Stop or restart the weekly emails"
+  (`?do=weekly`; `?do=leave`, in older emails, opens it too, and `?do=start` opens it on Start) writes "Stop weekly emails" or
+  "Start weekly emails"; the person stays registered and can still ask for past editions and documents.
+- **Birthday** (optional, Dec 22, 2026): on Register, and as its own choice to add, change or take it off (`?do=birthday`,
+  "Club 127 Crib Notes: Birthday"). Month and day only, in a "Birthday: March 14" (or "remove") line. The words under it say how
+  it's used; keep them true to what Crib Notes does.
+- **Unregister** (`?do=unregister`) shows what it means and what it doesn't, offers stopping the weekly emails instead, and
+  needs a tick before it writes "Club 127 Crib Notes: Unregister". The reply (`code/confirm.py`, "unregistered") makes the same
+  points; change both together.
 - "Send me past Crib Notes" (`?do=editions`) shows a checklist of every edition (between `<!-- editions:start -->`
   and `editions:end`, written by `signups.py page`) and writes "Club 127 Crib Notes: Past editions" with Name and
-  Editions lines; the reply goes only to an address on a list. Only dates are on the page, never headlines or names.
+  Editions lines; the reply goes only to a registered address. Only dates are on the page, never headlines or names.
 - The Administrators version also has "Send me past Card Check Summaries" (`?for=administrators&do=summaries`): it
   shows a checklist of every Card Check Summary on file (between `<!-- summaries:start -->` and `summaries:end`,
   written by `signups.py page` in the club's records after each `summary.py recorded`) and writes "Club 127
